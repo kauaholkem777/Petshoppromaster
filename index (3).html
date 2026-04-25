@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetShop Pro Master - Versão Completa</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --bg: #020617;
+            --card: #111827;
+            --text: #f8fafc;
+            --accent: #fbbf24;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --border: 2px double var(--primary);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body { 
+            background: var(--bg); 
+            background-image: url('https://www.transparenttextures.com/patterns/paws.png'); /* FUNDO DE PETS */
+            color: var(--text); 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            margin: 0; 
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: var(--border);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .top-bar { padding: 15px; display: flex; align-items: center; justify-content: space-between; }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-img { width: 45px; height: 45px; border-radius: 12px; object-fit: cover; background: white; border: 1px solid var(--primary); }
+        .shop-name { font-weight: 900; font-size: 18px; text-transform: uppercase; color: var(--primary); text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+
+        /* --- NAV TABS --- */
+        .tabs { display: flex; background: rgba(30, 41, 59, 0.8); }
+        .tab-btn { flex: 1; padding: 18px; border: none; background: transparent; color: #64748b; font-weight: 900; cursor: pointer; transition: 0.3s; font-size: 13px; }
+        .tab-btn.active { color: var(--primary); border-bottom: 4px solid var(--primary); background: rgba(56, 189, 248, 0.1); }
+
+        .container { padding: 20px; max-width: 700px; margin: auto; padding-bottom: 120px; }
+
+        /* --- BUSCA --- */
+        .search-box { display: flex; gap: 10px; margin-bottom: 25px; }
+        .search-box input { flex: 1; padding: 16px; border-radius: 16px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 16px; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+        .btn-icon { background: var(--primary); border: none; border-radius: 16px; padding: 0 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(56, 189, 248, 0.3); }
+
+        /* --- CARDS DE PRODUTO --- */
+        .card { 
+            background: rgba(17, 24, 39, 0.9); padding: 15px; margin-bottom: 15px; border-radius: 25px; 
+            display: flex; justify-content: space-between; align-items: center;
+            border: var(--border); box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            transition: 0.2s;
+        }
+        .card:active { transform: scale(0.97); }
+        .prod-img { width: 70px; height: 70px; border-radius: 18px; object-fit: cover; background: #fff; margin-right: 15px; border: 1px solid rgba(255,255,255,0.1); }
+        .info { display: flex; align-items: center; flex: 1; }
+        .info b { font-size: 16px; display: block; color: var(--text); margin-bottom: 3px; }
+        .info small { color: #94a3b8; font-size: 12px; font-weight: bold; }
+        .price-tag { text-align: right; margin-left: 10px; }
+        .price-val { color: var(--accent); font-weight: 900; font-size: 20px; display: block; }
+
+        /* --- ESTATÍSTICAS NO RELATÓRIO --- */
+        .stat-card { background: #1e293b; padding: 20px; border-radius: 25px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        .stat-bar-bg { width: 100%; height: 14px; background: #0f172a; border-radius: 10px; margin-top: 8px; overflow: hidden; border: 1px solid #334155; }
+        .stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #818cf8); border-radius: 10px; transition: width 1s ease; }
+        
+        /* --- BOTÃO ADICIONAR --- */
+        .fab { position: fixed; bottom: 35px; right: 25px; width: 75px; height: 75px; border-radius: 25px; background: var(--primary); color: #000; font-size: 40px; border: var(--border); cursor: pointer; z-index: 90; box-shadow: 0 15px 30px rgba(0,0,0,0.6); font-weight: bold; }
+
+        /* --- MODAIS --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.97); display: flex; justify-content: center; align-items: center; z-index: 200; padding: 20px; }
+        .modal-content { background: #1e293b; width: 100%; max-width: 550px; border-radius: 35px; padding: 30px; border: var(--border); max-height: 90vh; overflow-y: auto; box-shadow: 0 0 50px rgba(56, 189, 248, 0.2); }
+        
+        label { font-size: 11px; color: var(--primary); font-weight: 900; margin-top: 18px; display: block; text-transform: uppercase; letter-spacing: 1px; }
+        input { width: 100%; padding: 16px; border-radius: 15px; border: 1px solid #334155; background: #0f172a; color: white; margin-top: 6px; font-size: 16px; }
+
+        .btn { width: 100%; padding: 18px; border-radius: 15px; border: none; font-weight: 900; cursor: pointer; margin-top: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-muted { background: #334155; color: white; }
+
+        .hidden { display: none !important; }
+        
+        /* --- SCANNER --- */
+        #reader { width: 100%; border-radius: 25px; overflow: hidden; background: #000; border: 3px solid var(--primary); margin-top: 10px; }
+
+        .preview-img-box { width: 140px; height: 140px; border-radius: 25px; border: 3px dashed var(--primary); margin: 15px auto; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0f172a; cursor: pointer; }
+        .preview-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="top-bar">
+        <div class="logo-area">
+            <img id="mainLogo" class="logo-img" src="">
+            <span id="shopTitle" class="shop-name">PETSHOP MASTER</span>
+        </div>
+        <button onclick="showScreen('settings')" style="background:none; border:none; color:var(--primary); font-size: 32px; cursor:pointer;">⚙️</button>
+    </div>
+    <div class="tabs" id="mainTabs">
+        <button id="tabSacaria" class="tab-btn active" onclick="switchTab('sacaria')">ESTOQUE SACARIA</button>
+        <button id="tabGranel" class="tab-btn" onclick="switchTab('granel')">VENDA GRANEL</button>
+    </div>
+</div>
+
+<div id="viewHome" class="container">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar ração ou código..." onkeyup="render()">
+        <button id="camSearchBtn" class="btn-icon" onclick="startScanner('search')">📷</button>
+    </div>
+    <div id="itemList"></div>
+</div>
+
+<div id="viewSettings" class="container hidden">
+    <button onclick="showScreen('home')" class="btn btn-muted">⬅ VOLTAR PARA A LOJA</button>
+    
+    <div class="stat-card" style="margin-top:25px">
+        <h2 style="color:var(--primary); margin:0 0 10px 0">PAINEL ADMINISTRATIVO</h2>
+        <button onclick="showScreen('reports')" class="btn btn-primary">VER RELATÓRIOS E ESTATÍSTICAS</button>
+    </div>
+
+    <div class="stat-card">
+        <h3 style="color:var(--primary); margin-top:0">CONFIGURAÇÕES DA LOJA</h3>
+        <label>Nome da Empresa</label>
+        <input type="text" id="cfgName">
+        
+        <label>Logo da Empresa (Canto Superior)</label>
+        <input type="file" accept="image/*" onchange="updateShopLogo(this)" style="padding:10px">
+        
+        <button class="btn btn-primary" onclick="saveCfg()" style="margin-top:20px">SALVAR ALTERAÇÕES</button>
+    </div>
+
+    <button class="btn btn-danger" onclick="openResetModal()" style="margin-top:40px; border: 2px solid white;">⚠️ RESETAR TODOS OS DADOS</button>
+</div>
+
+<div id="viewReports" class="container hidden">
+    <button onclick="showScreen('settings')" class="btn btn-muted">⬅ VOLTAR</button>
+    
+    <div class="stat-card" style="margin-top:25px; border-left: 10px solid var(--success);">
+        <small style="color:var(--success); font-weight:bold; letter-spacing:1px">CAPITAL TOTAL INVESTIDO</small>
+        <h1 id="totalCapital" style="font-size: 42px; margin: 10px 0;">R$ 0,00</h1>
+    </div>
+
+    <div class="stat-card">
+        <h3 style="color:var(--primary); margin-top:0">📊 ESTATÍSTICAS DE VOLUME</h3>
+        <p style="font-size: 12px; color:#94a3b8; margin-bottom:15px">Top 3 produtos com maior quantidade em estoque:</p>
+        <div id="statsVisual"></div>
+    </div>
+
+    <h3 style="color:var(--danger); display:flex; align-items:center; gap:10px; margin-top:30px">
+        <span>🚨</span> ALERTA DE REPOSIÇÃO (ESTOQUE BAIXO)
+    </h3>
+    <div id="lowStockList"></div>
+</div>
+
+<div id="modalItem" class="modal-overlay hidden">
+    <div class="modal-content">
+        <h2 id="mTitle" style="text-align:center; color:var(--primary); margin-top:0">Produto</h2>
+        
+        <label>Foto do Produto</label>
+        <div class="preview-img-box" onclick="document.getElementById('inImg').click()">
+            <img id="imgPrev" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'/%3E%3C/svg%3E">
+        </div>
+        <input type="file" id="inImg" class="hidden" accept="image/*" onchange="previewProdImg(this)">
+
+        <label>Nome do Produto</label>
+        <input id="inNome" placeholder="Ex: RAÇÃO GOLDEN GATOS 10KG">
+
+        <div id="boxSacaria">
+            <div style="display:flex; gap:12px">
+                <div style="flex:1">
+                    <label>Preço Saco (R$)</label>
+                    <input id="inPrecoSaco" type="number" step="0.01">
+                </div>
+                <div style="flex:1">
+                    <label>Peso (KG)</label>
+                    <input id="inPeso" type="number">
+                </div>
+            </div>
+            <label>Código de Barras</label>
+            <div style="display:flex; gap:10px">
+                <input id="inCode" style="flex:1">
+                <button onclick="startScanner('input')" class="btn-icon">📷</button>
+            </div>
+        </div>
+
+        <div id="boxGranel" class="hidden">
+            <label>Preço por Quilo (R$)</label>
+            <input id="inPrecoKg" type="number" step="0.01">
+        </div>
+
+        <label>Quantidade em Estoque</label>
+        <input id="inEstoque" type="number">
+
+        <div style="display:flex; gap:12px; margin-top:30px">
+            <button class="btn btn-muted" onclick="closeM()" style="flex:1">CANCELAR</button>
+            <button id="btnConfirm" class="btn btn-primary" style="flex:1">SALVAR</button>
+        </div>
+    </div>
+</div>
+
+<div id="scanOverlay" class="modal-overlay hidden" style="z-index: 300;">
+    <div class="modal-content" style="text-align:center">
+        <h2 style="margin-top:0">ESCANEANDO...</h2>
+        <p style="font-size:14px; color:var(--primary)">Aproxime o código de barras da câmera</p>
+        <div id="reader"></div>
+        <button id="btnStopScan" class="btn btn-danger" onclick="stopScanner()" style="margin-top:25px">❌ CANCELAR E FECHAR CÂMERA</button>
+    </div>
+</div>
+
+<div id="modalReset" class="modal-overlay hidden">
+    <div class="modal-content" style="border-color: var(--danger);">
+        <h2 style="color:var(--danger); text-align:center; margin-top:0">APAGAR TUDO?</h2>
+        <p style="text-align:center">Para confirmar, digite a frase abaixo:</p>
+        <p style="text-align:center; font-weight:bold; color:white; background:#000; padding:15px; border-radius:15px; border:1px solid var(--danger)">APAGAR TUDO</p>
+        <input id="inResetConfirm" placeholder="Digite aqui..." style="text-align:center; border: 2px solid var(--danger);">
+        <div style="display:flex; gap:12px; margin-top:25px">
+            <button class="btn btn-muted" style="flex:1" onclick="document.getElementById('modalReset').classList.add('hidden')">VOLTAR</button>
+            <button class="btn btn-danger" style="flex:1" onclick="confirmReset()">CONFIRMAR EXCLUSÃO</button>
+        </div>
+    </div>
+</div>
+
+<button id="fabAdd" class="fab" onclick="openModal()">+</button>
+
+<script>
+// --- BANCO DE DADOS DE TESTE (REAL E COM IMAGENS) ---
+let db = {
+    items: [
+        { tipo: 'sacaria', nome: 'GOLDEN GATOS CAST. 10.1KG', precoSaco: 159.90, peso: 10.1, estoque: 12, code: '7896048202209', img: 'https://images.tcdn.com.br/img/img_prod/703632/racao_golden_gatos_castrados_frango_10_1kg_1899_1_20201015152857.jpg' },
+        { tipo: 'sacaria', nome: 'PREMIER CÃES ADULTOS 15KG', precoSaco: 239.90, peso: 15, estoque: 3, code: '7896048200113', img: 'https://images.petz.com.br/fotos/1659987978007.jpg' },
+        { tipo: 'granel', nome: 'BIFINHO CARNE (KG)', precoKg: 48.00, estoque: 25, img: 'https://images.petz.com.br/fotos/1632766348399.jpg' },
+        { tipo: 'sacaria', nome: 'ROYAL CANIN MINI ADULT 7.5KG', precoSaco: 295.00, peso: 7.5, estoque: 1, code: '7896181212455', img: 'https://www.petlove.com.br/images/products/210515/product/Ração_Royal_Canin_Mini_Adult_para_Cães_Adultos_de_Raças_Pequenas_-_7_5_Kg_31021447-1_2.jpg' }
+    ],
+    config: { name: "PETSHOP PRO MASTER", logo: "" },
+    tab: 'sacaria'
+};
+
+function save(){ localStorage.setItem("petshop_master_final_v10", JSON.stringify(db)); }
+
+function load(){
+    const data = JSON.parse(localStorage.getItem("petshop_master_final_v10"));
+    if(data) db = data;
+    document.getElementById('shopTitle').innerText = db.config.name;
+    document.getElementById('cfgName').value = db.config.name;
+    if(db.config.logo) document.getElementById('mainLogo').src = db.config.logo;
+    switchTab(db.tab);
+}
+
+function switchTab(t){
+    db.tab = t;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.add('active');
+    document.getElementById('camSearchBtn').classList.toggle('hidden', t === 'granel');
+    render();
+}
+
+function render(){
+    const list = document.getElementById('itemList');
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    list.innerHTML = "";
+    
+    const filtered = db.items.filter(i => i.tipo === db.tab && i.nome.toLowerCase().includes(search));
+    
+    filtered.forEach((item) => {
+        const preco = item.tipo === 'sacaria' ? item.precoSaco : item.precoKg;
+        list.innerHTML += `
+            <div class="card" onclick="openModal(${db.items.indexOf(item)})">
+                <div class="info">
+                    <img src="${item.img || ''}" class="prod-img">
+                    <div class="info-text">
+                        <b>${item.nome}</b>
+                        <small>${item.tipo === 'sacaria' ? item.peso+'kg' : 'Preço por Kg'} | Est: ${item.estoque}</small>
+                    </div>
+                </div>
+                <div class="price-tag">
+                    <span class="price-val">R$ ${parseFloat(preco).toFixed(2)}</span>
+                </div>
+            </div>`;
+    });
+}
+
+function showScreen(id){
+    ['viewHome', 'viewSettings', 'viewReports', 'mainTabs', 'fabAdd'].forEach(s => document.getElementById(s).classList.add('hidden'));
+    if(id === 'home') { ['viewHome','mainTabs','fabAdd'].forEach(s => document.getElementById(s).classList.remove('hidden')); render(); }
+    else if(id === 'settings') document.getElementById('viewSettings').classList.remove('hidden');
+    else if(id === 'reports') { document.getElementById('viewReports').classList.remove('hidden'); renderReports(); }
+}
+
+// --- RELATÓRIO COM ESTATÍSTICA VISUAL ---
+function renderReports(){
+    const statsBox = document.getElementById('statsVisual');
+    const lowBox = document.getElementById('lowStockList');
+    
+    // Capital Total
+    let total = db.items.reduce((acc, i) => acc + ( (i.tipo === 'sacaria' ? i.precoSaco : i.precoKg) * i.estoque ), 0);
+    document.getElementById('totalCapital').innerText = `R$ ${total.toFixed(2)}`;
+
+    // Top 3 Estoque
+    const sorted = [...db.items].sort((a,b) => b.estoque - a.estoque).slice(0, 3);
+    const maxVal = sorted[0]?.estoque || 1;
+    
+    statsBox.innerHTML = sorted.map(i => `
+        <div style="margin-bottom:15px">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:bold">
+                <span>${i.nome}</span>
+                <span style="color:var(--primary)">${i.estoque} Un/Kg</span>
+            </div>
+            <div class="stat-bar-bg">
+                <div class="stat-bar-fill" style="width: ${(i.estoque/maxVal)*100}%"></div>
+            </div>
+        </div>
+    `).join('');
+
+    // Alerta de Estoque Baixo
+    const low = db.items.filter(i => i.estoque <= 3);
+    lowBox.innerHTML = low.length ? "" : "<p style='text-align:center; color:gray'>Estoque OK.</p>";
+    low.forEach(i => {
+        lowBox.innerHTML += `<div class="card" style="border-color:var(--danger)"><span>${i.nome}</span> <b style="color:var(--danger)">${i.estoque} RESTANTES</b></div>`;
+    });
+}
+
+// --- SCANNER CORRIGIDO (CANCELAMENTO SEGURO) ---
+let scanner;
+function startScanner(target) {
+    document.getElementById('scanOverlay').classList.remove('hidden');
+    scanner = new Html5Qrcode("reader");
+    
+    const config = { fps: 15, qrbox: { width: 250, height: 250 } };
+
+    scanner.start({ facingMode: "environment" }, config, (txt) => {
+        if(target === 'search') document.getElementById('searchInput').value = txt;
+        else document.getElementById('inCode').value = txt;
+        stopScanner();
+        render();
+    }).catch(err => {
+        console.error("Câmera bloqueada ou erro", err);
+        stopScanner();
+    });
+}
+
+function stopScanner(){
+    const btn = document.getElementById('btnStopScan');
+    btn.innerText = "DESLIGANDO CÂMERA...";
+    btn.disabled = true;
+
+    if(scanner) {
+        scanner.stop().then(() => {
+            scanner.clear();
+            document.getElementById('scanOverlay').classList.add('hidden');
+            btn.innerText = "❌ CANCELAR E FECHAR CÂMERA";
+            btn.disabled = false;
+        }).catch(() => {
+            document.getElementById('scanOverlay').classList.add('hidden');
+            btn.innerText = "❌ CANCELAR E FECHAR CÂMERA";
+            btn.disabled = false;
+        });
+    } else {
+        document.getElementById('scanOverlay').classList.add('hidden');
+    }
+}
+
+// --- IMAGENS E CONFIGS ---
+function previewProdImg(input) {
+    if (input.files && input.files[0]) {
+        let r = new FileReader();
+        r.onload = e => document.getElementById('imgPrev').src = e.target.result;
+        r.readAsDataURL(input.files[0]);
+    }
+}
+
+function updateShopLogo(input) {
+    if (input.files && input.files[0]) {
+        let r = new FileReader();
+        r.onload = e => { 
+            db.config.logo = e.target.result; 
+            document.getElementById('mainLogo').src = e.target.result; 
+            save(); 
+        };
+        r.readAsDataURL(input.files[0]);
+    }
+}
+
+function openModal(idx = null){
+    const item = idx !== null ? db.items[idx] : { nome:"", precoSaco:"", peso:"", precoKg:"", estoque:"", code:"", tipo: db.tab, img:"" };
+    document.getElementById('inNome').value = item.nome;
+    document.getElementById('inPrecoSaco').value = item.precoSaco;
+    document.getElementById('inPeso').value = item.peso;
+    document.getElementById('inPrecoKg').value = item.precoKg;
+    document.getElementById('inEstoque').value = item.estoque;
+    document.getElementById('inCode').value = item.code || "";
+    document.getElementById('imgPrev').src = item.img || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'/%3E%3C/svg%3E";
+    
+    document.getElementById('boxSacaria').classList.toggle('hidden', db.tab !== 'sacaria');
+    document.getElementById('boxGranel').classList.toggle('hidden', db.tab !== 'granel');
+    document.getElementById('modalItem').classList.remove('hidden');
+
+    document.getElementById('btnConfirm').onclick = () => {
+        const n = { tipo: db.tab, nome: document.getElementById('inNome').value.toUpperCase(), precoSaco: Number(document.getElementById('inPrecoSaco').value), peso: Number(document.getElementById('inPeso').value), precoKg: Number(document.getElementById('inPrecoKg').value), estoque: Number(document.getElementById('inEstoque').value), code: document.getElementById('inCode').value, img: document.getElementById('imgPrev').src };
+        if(idx !== null) db.items[idx] = n; else db.items.push(n);
+        save(); render(); closeM();
+    };
+}
+
+function closeM(){ document.getElementById('modalItem').classList.add('hidden'); }
+function saveCfg(){ db.config.name = document.getElementById('cfgName').value.toUpperCase(); save(); showScreen('home'); }
+function openResetModal(){ document.getElementById('modalReset').classList.remove('hidden'); }
+function confirmReset(){ if(document.getElementById('inResetConfirm').value === "APAGAR TUDO") { localStorage.clear(); location.reload(); } }
+
+load();
+</script>
+</body>
+</html>
